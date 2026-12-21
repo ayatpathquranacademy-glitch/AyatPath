@@ -1,0 +1,6 @@
+{
+  "name": "AyatPath Quran Academy",
+  "description": "Your Journey Towards the Light of the Quran. Learn Quran online with Tajweed, Hifz, recitation, daily duas, and Islamic studies for children and adults worldwide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,446 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Hardened Global Helpers
+    // =========================================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEnrollmentId(id) {
+      return id is string && id.size() >= 8 && id.size() <= 32 && id.matches('^AP-[0-9]{8}-[A-Z0-9]{6}$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isPrimaryAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'leadfunnelatics10@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 5 && val.size() <= 120 && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidOptionalEmail(val) {
+      return val is string && (val.size() == 0 || (val.size() >= 5 && val.size() <= 120 && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')));
+    }
+
+    function isValidPhone(val) {
+      return val is string && val.size() >= 6 && val.size() <= 30 && val.matches('^[+0-9 ()\\-]{6,30}$');
+    }
+
+    function isValidOptionalPhone(val) {
+      return val is string && (val.size() == 0 || (val.size() >= 6 && val.size() <= 30 && val.matches('^[+0-9 ()\\-]{6,30}$')));
+    }
+
+    function isValidOptionalUrl(val) {
+      return val is string && val.size() <= 250 && (val.size() == 0 || val.matches('^https://.*'));
+    }
+
+    function isValidStringBounds(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidBoundedStringList(arr, minLen, maxLen) {
+      return arr is list
+        && arr.size() >= minLen
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= 200));
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints (No existing() or diff() inside helpers)
+    // =========================================================================
+    function isValidCourse(data) {
+      return data.keys().hasAll([
+          'title', 'shortTitle', 'description', 'benefits', 'suitableFor',
+          'feeLabel', 'scheduleLabel', 'featured', 'published', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'shortTitle', 'description', 'benefits', 'suitableFor',
+          'feeLabel', 'scheduleLabel', 'featured', 'published', 'sortOrder', 'updatedAt'
+        ])
+        && isValidStringBounds(data.title, 2, 100)
+        && isValidStringBounds(data.shortTitle, 2, 50)
+        && isValidStringBounds(data.description, 10, 800)
+        && isValidBoundedStringList(data.benefits, 1, 8)
+        && isValidStringBounds(data.suitableFor, 2, 250)
+        && isValidStringBounds(data.feeLabel, 0, 120)
+        && isValidStringBounds(data.scheduleLabel, 0, 120)
+        && data.featured is bool
+        && data.published is bool
+        && data.sortOrder is number && data.sortOrder >= 1 && data.sortOrder <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEnrollment(data) {
+      return data.keys().hasAll([
+          'enrollmentId', 'studentName', 'parentName', 'age', 'gender',
+          'country', 'city', 'whatsappNumber', 'email', 'courseId',
+          'courseTitle', 'preferredTiming', 'preferredDays', 'previousExperience',
+          'message', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'enrollmentId', 'studentName', 'parentName', 'age', 'gender',
+          'country', 'city', 'whatsappNumber', 'email', 'courseId',
+          'courseTitle', 'preferredTiming', 'preferredDays', 'previousExperience',
+          'message', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && isValidEnrollmentId(data.enrollmentId)
+        && isValidStringBounds(data.studentName, 2, 100)
+        && isValidStringBounds(data.parentName, 0, 100)
+        && data.age is number && data.age >= 3 && data.age <= 100
+        && data.gender in ['Male', 'Female', 'Prefer not to say']
+        && isValidStringBounds(data.country, 2, 80)
+        && isValidStringBounds(data.city, 2, 80)
+        && isValidPhone(data.whatsappNumber)
+        && isValidEmail(data.email)
+        && isValidId(data.courseId)
+        && isValidStringBounds(data.courseTitle, 2, 120)
+        && isValidStringBounds(data.preferredTiming, 2, 100)
+        && data.preferredDays is list
+        && data.preferredDays.size() >= 1
+        && data.preferredDays.size() <= 7
+        && data.preferredDays.hasOnly([
+          'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'
+        ])
+        && isValidStringBounds(data.previousExperience, 0, 500)
+        && isValidStringBounds(data.message, 0, 1000)
+        && data.status in ['pending', 'contacted', 'approved', 'archived']
+        && isValidStringBounds(data.adminNotes, 0, 1000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll([
+          'senderName', 'email', 'whatsappNumber', 'subject', 'message',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'senderName', 'email', 'whatsappNumber', 'subject', 'message',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidStringBounds(data.senderName, 2, 100)
+        && isValidEmail(data.email)
+        && isValidOptionalPhone(data.whatsappNumber)
+        && isValidStringBounds(data.subject, 2, 150)
+        && isValidStringBounds(data.message, 5, 2000)
+        && data.status in ['new', 'read', 'replied']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactSettings(data) {
+      return data.keys().hasAll([
+          'email', 'whatsappNumber', 'whatsappMessage', 'academyLocationText',
+          'supportHoursText', 'facebookUrl', 'instagramUrl', 'youtubeUrl', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'email', 'whatsappNumber', 'whatsappMessage', 'academyLocationText',
+          'supportHoursText', 'facebookUrl', 'instagramUrl', 'youtubeUrl', 'updatedAt'
+        ])
+        && isValidOptionalEmail(data.email)
+        && isValidOptionalPhone(data.whatsappNumber)
+        && isValidStringBounds(data.whatsappMessage, 0, 300)
+        && isValidStringBounds(data.academyLocationText, 2, 150)
+        && isValidStringBounds(data.supportHoursText, 0, 150)
+        && isValidOptionalUrl(data.facebookUrl)
+        && isValidOptionalUrl(data.instagramUrl)
+        && isValidOptionalUrl(data.youtubeUrl)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'label', 'createdAt'])
+        && data.keys().hasOnly(['email', 'label', 'createdAt'])
+        && isValidEmail(data.email)
+        && isValidStringBounds(data.label, 2, 80)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidOptionalAudioUrl(val) {
+      return val is string && val.size() <= 300 && (val.size() == 0 || val.matches('^https://.*'));
+    }
+
+    function isValidLearningLesson(data) {
+      return data.keys().hasAll([
+          'category', 'lessonNumber', 'title', 'summary', 'englishExplanation',
+          'romanUrduExplanation', 'pronunciationGuide', 'arabicFocus',
+          'practiceText', 'audioUrl', 'published', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'category', 'lessonNumber', 'title', 'summary', 'englishExplanation',
+          'romanUrduExplanation', 'pronunciationGuide', 'arabicFocus',
+          'practiceText', 'audioUrl', 'published', 'updatedAt'
+        ])
+        && data.category in ['qaida', 'tajweed']
+        && data.lessonNumber is number && data.lessonNumber >= 1 && data.lessonNumber <= 100
+        && isValidStringBounds(data.title, 2, 120)
+        && isValidStringBounds(data.summary, 2, 300)
+        && isValidStringBounds(data.englishExplanation, 5, 2000)
+        && isValidStringBounds(data.romanUrduExplanation, 0, 2000)
+        && isValidStringBounds(data.pronunciationGuide, 0, 1000)
+        && isValidStringBounds(data.arabicFocus, 0, 400)
+        && isValidStringBounds(data.practiceText, 0, 1000)
+        && isValidOptionalAudioUrl(data.audioUrl)
+        && data.published is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFeaturedAyah(data) {
+      return data.keys().hasAll([
+          'surahNumber', 'ayahNumber', 'reflection', 'audioUrl',
+          'active', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'surahNumber', 'ayahNumber', 'reflection', 'audioUrl',
+          'active', 'sortOrder', 'updatedAt'
+        ])
+        && data.surahNumber is number && data.surahNumber >= 1 && data.surahNumber <= 114
+        && data.ayahNumber is number && data.ayahNumber >= 1 && data.ayahNumber <= 286
+        && isValidStringBounds(data.reflection, 5, 1000)
+        && isValidOptionalAudioUrl(data.audioUrl)
+        && data.active is bool
+        && data.sortOrder is number && data.sortOrder >= 1 && data.sortOrder <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLearningArticle(data) {
+      return data.keys().hasAll([
+          'categoryName', 'title', 'content', 'urduSummary',
+          'audioUrl', 'published', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'categoryName', 'title', 'content', 'urduSummary',
+          'audioUrl', 'published', 'updatedAt'
+        ])
+        && isValidStringBounds(data.categoryName, 2, 80)
+        && isValidStringBounds(data.title, 2, 140)
+        && isValidStringBounds(data.content, 10, 4000)
+        && isValidStringBounds(data.urduSummary, 0, 1000)
+        && isValidOptionalAudioUrl(data.audioUrl)
+        && data.published is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLearningCategory(data) {
+      return data.keys().hasAll(['name', 'description', 'sortOrder', 'active', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'description', 'sortOrder', 'active', 'updatedAt'])
+        && isValidStringBounds(data.name, 2, 80)
+        && isValidStringBounds(data.description, 0, 300)
+        && data.sortOrder is number && data.sortOrder >= 1 && data.sortOrder <= 100
+        && data.active is bool
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collections
+    // =========================================================================
+
+    // Public course catalog (editable only by verified admins)
+    match /courses/{courseId} {
+      allow get: if isValidId(courseId) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(courseId)
+        && isValidCourse(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(courseId)
+        && isValidCourse(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'shortTitle', 'description', 'benefits', 'suitableFor',
+          'feeLabel', 'scheduleLabel', 'featured', 'published', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(courseId) && isAdmin();
+    }
+
+    // Private student enrollments (public create-only, admin-only management)
+    match /enrollments/{enrollmentId} {
+      allow get: if isValidEnrollmentId(enrollmentId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidEnrollmentId(enrollmentId)
+        && isValidEnrollment(incoming())
+        && incoming().enrollmentId == enrollmentId
+        && incoming().status == 'pending'
+        && incoming().adminNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidEnrollmentId(enrollmentId)
+        && isValidEnrollment(incoming())
+        && isAdmin()
+        && incoming().enrollmentId == existing().enrollmentId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'studentName', 'parentName', 'age', 'gender', 'country', 'city',
+          'whatsappNumber', 'email', 'courseId', 'courseTitle',
+          'preferredTiming', 'preferredDays', 'previousExperience',
+          'message', 'status', 'adminNotes', 'updatedAt'
+        ]);
+      allow delete: if isValidEnrollmentId(enrollmentId) && isAdmin();
+    }
+
+    // Private contact messages (public create-only, admin-only management)
+    match /contactMessages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+
+    // Public academy contact settings (doc id 'contact')
+    match /settings/{settingId} {
+      allow get: if settingId == 'contact';
+      allow list: if false;
+      allow create: if settingId == 'contact'
+        && isValidContactSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if settingId == 'contact'
+        && isValidContactSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'whatsappNumber', 'whatsappMessage', 'academyLocationText',
+          'supportHoursText', 'facebookUrl', 'instagramUrl', 'youtubeUrl', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Administrator registry (strictly primary owner managed)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (
+        (isVerifiedUser() && request.auth.uid == adminUid) || isPrimaryAdmin()
+      );
+      allow list: if isPrimaryAdmin();
+      allow create: if isValidId(adminUid)
+        && isValidAdminRecord(incoming())
+        && incoming().createdAt == request.time
+        && isPrimaryAdmin();
+      allow update: if isValidId(adminUid)
+        && isValidAdminRecord(incoming())
+        && incoming().createdAt == existing().createdAt
+        && isPrimaryAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'label']);
+      allow delete: if isValidId(adminUid) && isPrimaryAdmin();
+    }
+
+    // Publicly readable Qaida and Tajweed lessons (admin-only writes)
+    match /learningLessons/{lessonId} {
+      allow get: if isValidId(lessonId) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(lessonId)
+        && isValidLearningLesson(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(lessonId)
+        && isValidLearningLesson(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'category', 'lessonNumber', 'title', 'summary', 'englishExplanation',
+          'romanUrduExplanation', 'pronunciationGuide', 'arabicFocus',
+          'practiceText', 'audioUrl', 'published', 'updatedAt'
+        ]);
+      allow delete: if isValidId(lessonId) && isAdmin();
+    }
+
+    // Publicly readable featured Ayah references (admin-only writes)
+    match /featuredAyahs/{ayahDocId} {
+      allow get: if isValidId(ayahDocId) && (resource.data.active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isValidId(ayahDocId)
+        && isValidFeaturedAyah(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(ayahDocId)
+        && isValidFeaturedAyah(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'surahNumber', 'ayahNumber', 'reflection', 'audioUrl',
+          'active', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(ayahDocId) && isAdmin();
+    }
+
+    // Publicly readable learning articles (admin-only writes)
+    match /learningArticles/{articleId} {
+      allow get: if isValidId(articleId) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(articleId)
+        && isValidLearningArticle(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(articleId)
+        && isValidLearningArticle(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'categoryName', 'title', 'content', 'urduSummary',
+          'audioUrl', 'published', 'updatedAt'
+        ]);
+      allow delete: if isValidId(articleId) && isAdmin();
+    }
+
+    // Publicly readable learning categories (admin-only writes)
+    match /learningCategories/{categoryId} {
+      allow get: if isValidId(categoryId) && (resource.data.active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isValidId(categoryId)
+        && isValidLearningCategory(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(categoryId)
+        && isValidLearningCategory(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'sortOrder', 'active', 'updatedAt'
+        ]);
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+  }
+}

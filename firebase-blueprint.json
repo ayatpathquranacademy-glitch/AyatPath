@@ -1,0 +1,510 @@
+{
+  "entities": {
+    "Course": {
+      "title": "Course",
+      "description": "A Quran or Islamic studies course offered by AyatPath Quran Academy, with administrator-configurable pricing and schedules.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Full display title of the course."
+        },
+        "shortTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50,
+          "description": "Concise course label for featured grids and selectors."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 800,
+          "description": "Overview of what students learn in this course."
+        },
+        "benefits": {
+          "type": "array",
+          "description": "Bounded list of learning benefits (1 to 8 concise items)."
+        },
+        "suitableFor": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 250,
+          "description": "Description of students for whom the course is designed."
+        },
+        "feeLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Administrator-configured fee statement; no hardcoded invented prices."
+        },
+        "scheduleLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Administrator-configured schedule statement; no hardcoded invented times."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the course appears in the homepage featured showcase."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the course is visible on public pages."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Ordering integer from 1 to 100."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "title",
+        "shortTitle",
+        "description",
+        "benefits",
+        "suitableFor",
+        "feeLabel",
+        "scheduleLabel",
+        "featured",
+        "published",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "A private student enrollment application containing PII, accessible strictly to authorized academy administrators.",
+      "type": "object",
+      "properties": {
+        "enrollmentId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 32,
+          "pattern": "^AP-[0-9]{8}-[A-Z0-9]{6}$",
+          "description": "Unique generated enrollment reference ID."
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Student full name."
+        },
+        "parentName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "description": "Parent or guardian full name (optional for adult learners)."
+        },
+        "age": {
+          "type": "number",
+          "description": "Student age in years (3 to 100)."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Male", "Female", "Prefer not to say"],
+          "description": "Student gender selection."
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Student country of residence."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Student city of residence."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30,
+          "pattern": "^[+0-9 ()\\-]{6,30}$",
+          "description": "WhatsApp contact number with country code."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Contact email address."
+        },
+        "courseId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifier slug of the selected course."
+        },
+        "courseTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Display title of the selected course at time of submission."
+        },
+        "preferredTiming": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Preferred class time window and time zone."
+        },
+        "preferredDays": {
+          "type": "array",
+          "description": "Selected preferred days of the week (1 to 7 entries)."
+        },
+        "previousExperience": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Prior Quran reading or Islamic learning experience."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Additional notes or questions from the applicant."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "contacted", "approved", "archived"],
+          "description": "Workflow review status managed by academy administrators."
+        },
+        "adminNotes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Private internal administrator notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": [
+        "enrollmentId",
+        "studentName",
+        "parentName",
+        "age",
+        "gender",
+        "country",
+        "city",
+        "whatsappNumber",
+        "email",
+        "courseId",
+        "courseTitle",
+        "preferredTiming",
+        "preferredDays",
+        "previousExperience",
+        "message",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "A private inquiry submitted via the Contact Us page, accessible only to authorized administrators.",
+      "type": "object",
+      "properties": {
+        "senderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Name of the person sending the message."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Sender email address."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30,
+          "description": "Optional WhatsApp contact number."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 150,
+          "description": "Subject of the inquiry."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000,
+          "description": "Body text of the inquiry."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "read", "replied"],
+          "description": "Message triage state managed by administrators."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": [
+        "senderName",
+        "email",
+        "whatsappNumber",
+        "subject",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AcademyContactSettings": {
+      "title": "AcademyContactSettings",
+      "description": "Public contact information and social links configurable by the academy administrator.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Public academy contact email address."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30,
+          "description": "Public WhatsApp number for direct inquiries."
+        },
+        "whatsappMessage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300,
+          "description": "Prefilled greeting message when opening WhatsApp."
+        },
+        "academyLocationText": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 150,
+          "description": "Global online learning description."
+        },
+        "supportHoursText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 150,
+          "description": "Admin-configured inquiry response hours."
+        },
+        "facebookUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 250,
+          "description": "Optional Facebook profile URL."
+        },
+        "instagramUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 250,
+          "description": "Optional Instagram profile URL."
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 250,
+          "description": "Optional YouTube channel URL."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": [
+        "email",
+        "whatsappNumber",
+        "whatsappMessage",
+        "academyLocationText",
+        "supportHoursText",
+        "facebookUrl",
+        "instagramUrl",
+        "youtubeUrl",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Registry document authorizing an additional administrator UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "description": "Email address of the authorized administrator."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Display label or role note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        }
+      },
+      "required": ["email", "label", "createdAt"]
+    },
+    "LearningLesson": {
+      "title": "LearningLesson",
+      "description": "Admin-managed Noorani Qaida or Tajweed lesson with English, Roman Urdu, Arabic examples, and optional verified audio URL.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["qaida", "tajweed"] },
+        "lessonNumber": { "type": "number" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "englishExplanation": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "romanUrduExplanation": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "pronunciationGuide": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "arabicFocus": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "practiceText": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "audioUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "category",
+        "lessonNumber",
+        "title",
+        "summary",
+        "englishExplanation",
+        "romanUrduExplanation",
+        "pronunciationGuide",
+        "arabicFocus",
+        "practiceText",
+        "audioUrl",
+        "published",
+        "updatedAt"
+      ]
+    },
+    "FeaturedAyah": {
+      "title": "FeaturedAyah",
+      "description": "Admin-curated daily Quran Ayah reference paired with a short educational reflection.",
+      "type": "object",
+      "properties": {
+        "surahNumber": { "type": "number" },
+        "ayahNumber": { "type": "number" },
+        "reflection": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "audioUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "surahNumber",
+        "ayahNumber",
+        "reflection",
+        "audioUrl",
+        "active",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "LearningArticle": {
+      "title": "LearningArticle",
+      "description": "Admin-managed educational article or supplementary note for Quran Learning.",
+      "type": "object",
+      "properties": {
+        "categoryName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "content": { "type": "string", "minLength": 10, "maxLength": 4000 },
+        "urduSummary": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "audioUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "categoryName",
+        "title",
+        "content",
+        "urduSummary",
+        "audioUrl",
+        "published",
+        "updatedAt"
+      ]
+    },
+    "LearningCategory": {
+      "title": "LearningCategory",
+      "description": "Admin-managed category organizing Quran learning articles and resources.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "sortOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "sortOrder", "active", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Publicly readable Quran Academy courses; writable exclusively by verified administrators."
+    },
+    "/enrollments/{enrollmentId}": {
+      "schema": { "$ref": "#/entities/Enrollment" },
+      "description": "Private student enrollment applications. Public create-only with strict schema & forced pending status; read, list, update, delete restricted to administrators."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Private contact inquiries. Public create-only with forced new status; read, list, update, delete restricted to administrators."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AcademyContactSettings" },
+      "description": "Public academy contact configuration (doc id 'contact'). Writable exclusively by verified administrators."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Administrator access registry. Managed strictly by the verified primary academy owner."
+    },
+    "/learningLessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/LearningLesson" },
+      "description": "Publicly readable Qaida and Tajweed lessons; writable strictly by verified administrators."
+    },
+    "/featuredAyahs/{ayahDocId}": {
+      "schema": { "$ref": "#/entities/FeaturedAyah" },
+      "description": "Publicly readable featured Ayah references; writable strictly by verified administrators."
+    },
+    "/learningArticles/{articleId}": {
+      "schema": { "$ref": "#/entities/LearningArticle" },
+      "description": "Publicly readable Quran learning articles; writable strictly by verified administrators."
+    },
+    "/learningCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/LearningCategory" },
+      "description": "Publicly readable learning categories; writable strictly by verified administrators."
+    }
+  }
+}

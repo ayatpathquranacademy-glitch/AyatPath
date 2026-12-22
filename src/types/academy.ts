@@ -132,6 +132,15 @@ export const BLUEPRINT_LIMITS = {
   duaProgress: {
     maxItems: 200,
   },
+  teacher: {
+    nameMin: 2,
+    nameMax: 120,
+    qualificationMax: 200,
+    experienceMin: 2,
+    experienceMax: 200,
+    sortOrderMin: 1,
+    sortOrderMax: 100,
+  },
 } as const;
 
 export interface CourseItem {
@@ -329,5 +338,18 @@ export interface MasnoonDuaDoc {
 export interface UserDuaProgressDoc {
   learnedIds: string[];
   favouriteIds: string[];
+  updatedAt?: Timestamp | null;
+}
+
+export type TeacherGender = 'male' | 'female';
+
+export interface TeacherProfileDoc {
+  id: string;
+  name: string;
+  qualification: string;
+  experience: string;
+  gender: TeacherGender;
+  published: boolean;
+  sortOrder: number;
   updatedAt?: Timestamp | null;
 }

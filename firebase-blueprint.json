@@ -538,6 +538,21 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["learnedIds", "favouriteIds", "updatedAt"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Official AyatPath Quran Academy educator profile with gender icon marker, optional qualification, and teaching experience. No photos or invented credentials.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "qualification": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "experience": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "gender": { "type": "string", "enum": ["male", "female"] },
+        "published": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "qualification", "experience", "gender", "published", "sortOrder", "updatedAt"]
     }
   },
   "firestore": {
@@ -588,6 +603,10 @@
     "/duaProgress/{uid}": {
       "schema": { "$ref": "#/entities/UserDuaProgress" },
       "description": "Private per-user Dua memorization progress and favourites; strictly owned read/write by the authenticated user."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Publicly readable published educator profiles; writable strictly by verified administrators."
     }
   }
 }

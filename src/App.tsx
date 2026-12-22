@@ -6,7 +6,9 @@ import { Navbar } from './components/Navbar';
 import { FloatingWhatsAppButton } from './components/SocialIcons';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DEFAULT_CONTACT_SETTINGS, DEFAULT_COURSES } from './data/defaults';
+import { DEFAULT_TEACHERS } from './data/teachers';
 import { fetchContactSettings, fetchPublicCourses } from './lib/academyService';
+import { fetchPublicTeachers } from './lib/teachersService';
 import { AboutPage } from './pages/AboutPage';
 import { AdminDashboard } from './pages/AdminDashboard';
 import { AdminLoginPage } from './pages/AdminLoginPage';
@@ -16,7 +18,7 @@ import { EnrollPage } from './pages/EnrollPage';
 import { HomePage } from './pages/HomePage';
 import { MasnoonDuainPage } from './pages/MasnoonDuainPage';
 import { QuranLearningPage } from './pages/QuranLearningPage';
-import type { ContactSettings, CourseItem, PageRoute } from './types/academy';
+import type { ContactSettings, CourseItem, PageRoute, TeacherProfileDoc } from './types/academy';
 
 const PAGE_TITLES: Record<PageRoute, { title: string; description: string }> = {
   home: {
@@ -84,14 +86,19 @@ const AcademyApp: React.FC = () => {
   const [preselectedCourseId, setPreselectedCourseId] = useState<string | undefined>(undefined);
   const [courses, setCourses] = useState<CourseItem[]>(DEFAULT_COURSES);
   const [contactSettings, setContactSettings] = useState<ContactSettings>(DEFAULT_CONTACT_SETTINGS);
+  const [teachers, setTeachers] = useState<TeacherProfileDoc[]>(() =>
+    DEFAULT_TEACHERS.map((t) => ({ ...t, updatedAt: null }))
+  );
 
   const refreshPublicData = useCallback(async () => {
-    const [loadedCourses, loadedSettings] = await Promise.all([
+    const [loadedCourses, loadedSettings, loadedTeachers] = await Promise.all([
       fetchPublicCourses(),
       fetchContactSettings(),
+      fetchPublicTeachers(),
     ]);
     setCourses(loadedCourses);
     setContactSettings(loadedSettings);
+    setTeachers(loadedTeachers);
   }, []);
 
   useEffect(() => {
@@ -173,12 +180,13 @@ const AcademyApp: React.FC = () => {
         {currentPage === 'home' && (
           <HomePage
             courses={courses}
+            teachers={teachers}
             settings={contactSettings}
             onNavigate={navigate}
             onEnrollCourse={handleEnrollCourse}
           />
         )}
-        {currentPage === 'about' && <AboutPage onNavigate={navigate} />}
+        {currentPage === 'about' && <AboutPage teachers={teachers} onNavigate={navigate} />}
         {currentPage === 'courses' && (
           <CoursesPage courses={courses} onEnrollCourse={handleEnrollCourse} />
         )}

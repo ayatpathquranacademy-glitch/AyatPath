@@ -1,14 +1,16 @@
 import React from 'react';
 import { ArrowRight, BookOpen, Compass, Globe, HeartHandshake, Mail, Sparkles } from 'lucide-react';
 import { AcademyLogo, GeometricDivider } from '../components/IslamicArt';
+import { OurTeachersSection } from '../components/OurTeachersSection';
 import { BRAND_NAME, BRAND_TAGLINE, OFFICIAL_EMAIL, OFFICIAL_MAILTO_URL } from '../data/defaults';
-import type { PageRoute } from '../types/academy';
+import type { PageRoute, TeacherProfileDoc } from '../types/academy';
 
 interface AboutPageProps {
+  teachers: TeacherProfileDoc[];
   onNavigate: (page: PageRoute) => void;
 }
 
-export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
+export const AboutPage: React.FC<AboutPageProps> = ({ teachers, onNavigate }) => {
   const pillars = [
     {
       index: '01',
@@ -148,6 +150,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           </div>
         </div>
       </section>
+
+      {/* Our Qualified Teachers */}
+      <OurTeachersSection teachers={teachers} background="cream" />
 
       {/* Worldwide Online Learning */}
       <section className="bg-[#FAF7F0] islamic-lattice-light">

@@ -19,11 +19,13 @@ import {
   Trash2,
   UserPlus,
   Users,
+  UsersRound,
 } from 'lucide-react';
 import { CourseEditorModal } from '../components/admin/CourseEditorModal';
 import { DuainContentPanel } from '../components/admin/DuainContentPanel';
 import { EnrollmentModal } from '../components/admin/EnrollmentModal';
 import { LearningContentPanel } from '../components/admin/LearningContentPanel';
+import { TeachersPanel } from '../components/admin/TeachersPanel';
 import { AcademyLogo } from '../components/IslamicArt';
 import { useAuth } from '../context/AuthContext';
 import { BRAND_NAME } from '../data/defaults';
@@ -62,7 +64,7 @@ import {
   PageRoute,
 } from '../types/academy';
 
-type AdminTab = 'overview' | 'enrollments' | 'courses' | 'learning' | 'duain' | 'messages' | 'settings';
+type AdminTab = 'overview' | 'enrollments' | 'courses' | 'teachers' | 'learning' | 'duain' | 'messages' | 'settings';
 
 interface AdminDashboardProps {
   publicCourses: CourseItem[];
@@ -300,6 +302,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'enrollments', label: 'Students & Enrollments', icon: Users, count: stats.pending },
     { id: 'courses', label: 'Courses', icon: BookOpen, count: courses.length },
+    { id: 'teachers', label: 'Teachers', icon: UsersRound },
     { id: 'learning', label: 'Quran Content', icon: GraduationCap },
     { id: 'duain', label: 'Masnoon Duain', icon: BookHeart },
     { id: 'messages', label: 'Messages', icon: MessageSquare, count: stats.newMsgs },
@@ -802,6 +805,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 )}
               </div>
+            )}
+
+            {/* TEACHERS TAB */}
+            {activeTab === 'teachers' && (
+              <TeachersPanel
+                onNotice={showNotice}
+                onError={setLoadError}
+                onRefreshPublicData={onRefreshPublicData}
+              />
             )}
 
             {/* QURAN CONTENT TAB */}

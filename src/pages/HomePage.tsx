@@ -16,16 +16,18 @@ import {
   MihrabHeroIllustration,
   StarEmblem,
 } from '../components/IslamicArt';
+import { OurTeachersSection } from '../components/OurTeachersSection';
 import {
   BRAND_NAME,
   BRAND_TAGLINE,
   SAMPLE_TESTIMONIALS,
 } from '../data/defaults';
 import { buildWhatsAppUrl } from '../lib/validation';
-import type { ContactSettings, CourseItem, PageRoute } from '../types/academy';
+import type { ContactSettings, CourseItem, PageRoute, TeacherProfileDoc } from '../types/academy';
 
 interface HomePageProps {
   courses: CourseItem[];
+  teachers: TeacherProfileDoc[];
   settings: ContactSettings;
   onNavigate: (page: PageRoute) => void;
   onEnrollCourse: (courseId: string) => void;
@@ -33,6 +35,7 @@ interface HomePageProps {
 
 export const HomePage: React.FC<HomePageProps> = ({
   courses,
+  teachers,
   settings,
   onNavigate,
   onEnrollCourse,
@@ -276,7 +279,10 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 5. OUR TEACHING APPROACH */}
+      {/* 5. MEET OUR QUALIFIED TEACHERS */}
+      <OurTeachersSection teachers={teachers} background="cream" />
+
+      {/* 6. OUR TEACHING APPROACH */}
       <section className="bg-[#173B2A] text-[#FAF7F0] islamic-lattice-dark">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
           <div className="max-w-2xl mb-12">

@@ -325,6 +325,22 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidTeacher(data) {
+      return data.keys().hasAll([
+          'name', 'qualification', 'experience', 'gender', 'published', 'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'qualification', 'experience', 'gender', 'published', 'sortOrder', 'updatedAt'
+        ])
+        && isValidStringBounds(data.name, 2, 120)
+        && isValidStringBounds(data.qualification, 0, 200)
+        && isValidStringBounds(data.experience, 2, 200)
+        && data.gender in ['male', 'female']
+        && data.published is bool
+        && data.sortOrder is number && data.sortOrder >= 1 && data.sortOrder <= 100
+        && data.updatedAt is timestamp;
+    }
+
     // =========================================================================
     // Collections
     // =========================================================================
@@ -566,6 +582,24 @@ service cloud.firestore {
           'learnedIds', 'favouriteIds', 'updatedAt'
         ]);
       allow delete: if isValidId(uid) && isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Publicly readable published teacher profiles (admin-only writes)
+    match /teachers/{teacherId} {
+      allow get: if isValidId(teacherId) && (resource.data.published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isValidId(teacherId)
+        && isValidTeacher(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(teacherId)
+        && isValidTeacher(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'qualification', 'experience', 'gender', 'published', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(teacherId) && isAdmin();
     }
   }
 }

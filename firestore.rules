@@ -263,6 +263,68 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidDuaCategory(data) {
+      return data.keys().hasAll([
+          'name', 'urduSubtitle', 'description', 'iconKey', 'sortOrder', 'active', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'urduSubtitle', 'description', 'iconKey', 'sortOrder', 'active', 'updatedAt'
+        ])
+        && isValidStringBounds(data.name, 2, 100)
+        && isValidStringBounds(data.urduSubtitle, 0, 120)
+        && isValidStringBounds(data.description, 0, 300)
+        && isValidStringBounds(data.iconKey, 2, 40)
+        && data.sortOrder is number && data.sortOrder >= 1 && data.sortOrder <= 100
+        && data.active is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMasnoonDua(data) {
+      return data.keys().hasAll([
+          'categoryId', 'title', 'arabicText', 'transliteration',
+          'urduTranslation', 'englishTranslation', 'reference',
+          'sourceType', 'verificationStatus', 'audioUrl',
+          'quranSurahNumber', 'quranAyahNumber',
+          'kidsFriendly', 'kidsTip', 'featuredDaily', 'published',
+          'sortOrder', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'categoryId', 'title', 'arabicText', 'transliteration',
+          'urduTranslation', 'englishTranslation', 'reference',
+          'sourceType', 'verificationStatus', 'audioUrl',
+          'quranSurahNumber', 'quranAyahNumber',
+          'kidsFriendly', 'kidsTip', 'featuredDaily', 'published',
+          'sortOrder', 'updatedAt'
+        ])
+        && isValidId(data.categoryId)
+        && data.categoryId.size() <= 64
+        && isValidStringBounds(data.title, 2, 140)
+        && isValidStringBounds(data.arabicText, 2, 2000)
+        && isValidStringBounds(data.transliteration, 0, 1500)
+        && isValidStringBounds(data.urduTranslation, 0, 1500)
+        && isValidStringBounds(data.englishTranslation, 2, 1500)
+        && isValidStringBounds(data.reference, 2, 200)
+        && data.sourceType in ['quran', 'hadith']
+        && data.verificationStatus in ['verified', 'pending_review']
+        && isValidOptionalAudioUrl(data.audioUrl)
+        && data.quranSurahNumber is number && data.quranSurahNumber >= 0 && data.quranSurahNumber <= 114
+        && data.quranAyahNumber is number && data.quranAyahNumber >= 0 && data.quranAyahNumber <= 286
+        && data.kidsFriendly is bool
+        && isValidStringBounds(data.kidsTip, 0, 300)
+        && data.featuredDaily is bool
+        && data.published is bool
+        && data.sortOrder is number && data.sortOrder >= 1 && data.sortOrder <= 200
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDuaProgress(data) {
+      return data.keys().hasAll(['learnedIds', 'favouriteIds', 'updatedAt'])
+        && data.keys().hasOnly(['learnedIds', 'favouriteIds', 'updatedAt'])
+        && isValidBoundedStringList(data.learnedIds, 0, 200)
+        && isValidBoundedStringList(data.favouriteIds, 0, 200)
+        && data.updatedAt is timestamp;
+    }
+
     // =========================================================================
     // Collections
     // =========================================================================
@@ -441,6 +503,69 @@ service cloud.firestore {
           'name', 'description', 'sortOrder', 'active', 'updatedAt'
         ]);
       allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // Publicly readable active Masnoon Dua categories (admin-only writes)
+    match /duaCategories/{categoryId} {
+      allow get: if isValidId(categoryId) && (resource.data.active == true || isAdmin());
+      allow list: if resource.data.active == true || isAdmin();
+      allow create: if isValidId(categoryId)
+        && isValidDuaCategory(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(categoryId)
+        && isValidDuaCategory(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'urduSubtitle', 'description', 'iconKey', 'sortOrder', 'active', 'updatedAt'
+        ]);
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // Publicly readable published & verified Masnoon Duain (admin-only writes)
+    match /masnoonDuas/{duaId} {
+      allow get: if isValidId(duaId) && (
+        (resource.data.published == true && resource.data.verificationStatus == 'verified') || isAdmin()
+      );
+      allow list: if (resource.data.published == true && resource.data.verificationStatus == 'verified') || isAdmin();
+      allow create: if isValidId(duaId)
+        && isValidMasnoonDua(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidId(duaId)
+        && isValidMasnoonDua(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'categoryId', 'title', 'arabicText', 'transliteration',
+          'urduTranslation', 'englishTranslation', 'reference',
+          'sourceType', 'verificationStatus', 'audioUrl',
+          'quranSurahNumber', 'quranAyahNumber',
+          'kidsFriendly', 'kidsTip', 'featuredDaily', 'published',
+          'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(duaId) && isAdmin();
+    }
+
+    // Private per-user Masnoon Duain memorization progress (owner-only read/write)
+    match /duaProgress/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow create: if isValidId(uid)
+        && isSignedIn()
+        && request.auth.uid == uid
+        && isValidDuaProgress(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(uid)
+        && isSignedIn()
+        && request.auth.uid == uid
+        && isValidDuaProgress(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'learnedIds', 'favouriteIds', 'updatedAt'
+        ]);
+      allow delete: if isValidId(uid) && isSignedIn() && request.auth.uid == uid;
     }
   }
 }

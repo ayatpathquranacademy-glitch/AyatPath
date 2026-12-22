@@ -1,6 +1,6 @@
 import { Timestamp } from 'firebase/firestore';
 
-export type PageRoute = 'home' | 'about' | 'courses' | 'learn' | 'enroll' | 'contact' | 'admin';
+export type PageRoute = 'home' | 'about' | 'courses' | 'learn' | 'duain' | 'enroll' | 'contact' | 'admin';
 
 export type EnrollmentStatus = 'pending' | 'contacted' | 'approved' | 'archived';
 export type MessageStatus = 'new' | 'read' | 'replied';
@@ -101,6 +101,36 @@ export const BLUEPRINT_LIMITS = {
     academyLocationTextMax: 150,
     supportHoursTextMax: 150,
     urlMax: 250,
+  },
+  duaCategory: {
+    nameMin: 2,
+    nameMax: 100,
+    urduSubtitleMax: 120,
+    descriptionMax: 300,
+    iconKeyMax: 40,
+    sortOrderMin: 1,
+    sortOrderMax: 100,
+  },
+  masnoonDua: {
+    categoryIdMin: 2,
+    categoryIdMax: 64,
+    titleMin: 2,
+    titleMax: 140,
+    arabicTextMin: 2,
+    arabicTextMax: 2000,
+    transliterationMax: 1500,
+    urduTranslationMax: 1500,
+    englishTranslationMin: 2,
+    englishTranslationMax: 1500,
+    referenceMin: 2,
+    referenceMax: 200,
+    audioUrlMax: 300,
+    kidsTipMax: 300,
+    sortOrderMin: 1,
+    sortOrderMax: 200,
+  },
+  duaProgress: {
+    maxItems: 200,
   },
 } as const;
 
@@ -235,5 +265,69 @@ export interface LearningCategoryDoc {
   description: string;
   sortOrder: number;
   active: boolean;
+  updatedAt?: Timestamp | null;
+}
+
+export type DuaSourceType = 'quran' | 'hadith';
+export type DuaVerificationStatus = 'verified' | 'pending_review';
+
+export type DuaIconKey =
+  | 'sunrise'
+  | 'sunset'
+  | 'moon'
+  | 'sun'
+  | 'utensils'
+  | 'coffee'
+  | 'home'
+  | 'droplets'
+  | 'landmark'
+  | 'compass'
+  | 'book-open'
+  | 'bookmark-check'
+  | 'sparkles'
+  | 'heart'
+  | 'shield'
+  | 'users'
+  | 'rotate-ccw'
+  | 'graduation-cap'
+  | 'activity'
+  | 'star';
+
+export interface DuaCategoryDoc {
+  id: string;
+  name: string;
+  urduSubtitle: string;
+  description: string;
+  iconKey: string;
+  sortOrder: number;
+  active: boolean;
+  updatedAt?: Timestamp | null;
+}
+
+export interface MasnoonDuaDoc {
+  id: string;
+  categoryId: string;
+  title: string;
+  arabicText: string;
+  transliteration: string;
+  urduTranslation: string;
+  englishTranslation: string;
+  reference: string;
+  sourceType: DuaSourceType;
+  verificationStatus: DuaVerificationStatus;
+  audioUrl: string;
+  quranSurahNumber: number; // 0 if not linked to a single Quranic ayah, otherwise 1..114
+  quranAyahNumber: number;  // 0 if not linked to a single Quranic ayah, otherwise 1..286
+  kidsFriendly: boolean;
+  kidsTip: string;
+  featuredDaily: boolean;
+  published: boolean;
+  sortOrder: number;
+  updatedAt?: Timestamp | null;
+}
+
+export interface UserDuaProgressDoc {
+  learnedIds: string[];
+  favouriteIds: string[];
   updatedAt?: Timestamp | null;
 }

@@ -14,6 +14,7 @@ import { ContactPage } from './pages/ContactPage';
 import { CoursesPage } from './pages/CoursesPage';
 import { EnrollPage } from './pages/EnrollPage';
 import { HomePage } from './pages/HomePage';
+import { MasnoonDuainPage } from './pages/MasnoonDuainPage';
 import { QuranLearningPage } from './pages/QuranLearningPage';
 import type { ContactSettings, CourseItem, PageRoute } from './types/academy';
 
@@ -38,6 +39,11 @@ const PAGE_TITLES: Record<PageRoute, { title: string; description: string }> = {
     description:
       'Study Noorani Qaida, Tajweed rules, authentic Quran reading with English and Urdu translations, daily verses, and verified recitations.',
   },
+  duain: {
+    title: 'Masnoon Duain – مسنون دعائیں | AyatPath Quran Academy',
+    description:
+      'Learn daily Masnoon Duain with Arabic text, Roman Urdu transliteration, Urdu and English translations, verified Quran & Hadith references, and Kids learning mode.',
+  },
   enroll: {
     title: 'Enroll Now – AyatPath Quran Academy',
     description:
@@ -59,6 +65,7 @@ function routeFromPath(pathname: string): PageRoute {
   if (clean === '/about') return 'about';
   if (clean === '/courses') return 'courses';
   if (clean === '/learn' || clean === '/quran-learning') return 'learn';
+  if (clean === '/duain' || clean === '/masnoon-duain') return 'duain';
   if (clean === '/enroll') return 'enroll';
   if (clean === '/contact') return 'contact';
   if (clean === '/admin') return 'admin';
@@ -176,6 +183,7 @@ const AcademyApp: React.FC = () => {
           <CoursesPage courses={courses} onEnrollCourse={handleEnrollCourse} />
         )}
         {currentPage === 'learn' && <QuranLearningPage onNavigate={navigate} />}
+        {currentPage === 'duain' && <MasnoonDuainPage onNavigate={navigate} />}
         {currentPage === 'enroll' && (
           <EnrollPage
             courses={courses}

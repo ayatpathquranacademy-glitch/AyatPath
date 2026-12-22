@@ -467,6 +467,77 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["name", "description", "sortOrder", "active", "updatedAt"]
+    },
+    "DuaCategory": {
+      "title": "DuaCategory",
+      "description": "Admin-managed category grouping authentic daily Masnoon Duain.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "urduSubtitle": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "iconKey": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "sortOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "urduSubtitle", "description", "iconKey", "sortOrder", "active", "updatedAt"]
+    },
+    "MasnoonDua": {
+      "title": "MasnoonDua",
+      "description": "Authentic Quranic or Sahih Hadith supplication with Arabic text, transliteration, Urdu and English translations, reference, source type, and verification status.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "arabicText": { "type": "string", "minLength": 2, "maxLength": 2000 },
+        "transliteration": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "urduTranslation": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "englishTranslation": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "reference": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "sourceType": { "type": "string", "enum": ["quran", "hadith"] },
+        "verificationStatus": { "type": "string", "enum": ["verified", "pending_review"] },
+        "audioUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "quranSurahNumber": { "type": "number" },
+        "quranAyahNumber": { "type": "number" },
+        "kidsFriendly": { "type": "boolean" },
+        "kidsTip": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "featuredDaily": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "categoryId",
+        "title",
+        "arabicText",
+        "transliteration",
+        "urduTranslation",
+        "englishTranslation",
+        "reference",
+        "sourceType",
+        "verificationStatus",
+        "audioUrl",
+        "quranSurahNumber",
+        "quranAyahNumber",
+        "kidsFriendly",
+        "kidsTip",
+        "featuredDaily",
+        "published",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "UserDuaProgress": {
+      "title": "UserDuaProgress",
+      "description": "Private per-account memorization progress and favourites for Masnoon Duain, accessible strictly by the owning authenticated user.",
+      "type": "object",
+      "properties": {
+        "learnedIds": { "type": "array" },
+        "favouriteIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["learnedIds", "favouriteIds", "updatedAt"]
     }
   },
   "firestore": {
@@ -505,6 +576,18 @@
     "/learningCategories/{categoryId}": {
       "schema": { "$ref": "#/entities/LearningCategory" },
       "description": "Publicly readable learning categories; writable strictly by verified administrators."
+    },
+    "/duaCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/DuaCategory" },
+      "description": "Publicly readable active Masnoon Dua categories; writable strictly by verified administrators."
+    },
+    "/masnoonDuas/{duaId}": {
+      "schema": { "$ref": "#/entities/MasnoonDua" },
+      "description": "Publicly readable published and verified Masnoon Duain; writable strictly by verified administrators."
+    },
+    "/duaProgress/{uid}": {
+      "schema": { "$ref": "#/entities/UserDuaProgress" },
+      "description": "Private per-user Dua memorization progress and favourites; strictly owned read/write by the authenticated user."
     }
   }
 }

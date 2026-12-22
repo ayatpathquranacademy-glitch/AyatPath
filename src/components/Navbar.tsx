@@ -27,6 +27,7 @@ const NAV_ITEMS: { page: PageRoute; label: string }[] = [
   { page: 'about', label: 'About' },
   { page: 'courses', label: 'Courses' },
   { page: 'learn', label: 'Quran Learning' },
+  { page: 'duain', label: 'Masnoon Duain' },
   { page: 'contact', label: 'Contact' },
   { page: 'admin', label: 'Admin' },
 ];
@@ -119,10 +120,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, settings, onNavigat
           </span>
         </button>
 
-        {/* Zone 2: 6 concise single-line nav links */}
+        {/* Zone 2: 7 concise single-line nav links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-[#38493F]"
+          className="hidden lg:flex items-center gap-4 xl:gap-6 text-[13px] xl:text-sm font-medium text-[#38493F]"
         >
           {NAV_ITEMS.map((item) => {
             const active = currentPage === item.page;
@@ -162,7 +163,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, settings, onNavigat
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#E6DEC8] text-[#173B2A] hover:bg-[#FAF7F0] transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#E6DEC8] text-[#173B2A] hover:bg-[#FAF7F0] transition-colors cursor-pointer"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
@@ -173,7 +174,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, settings, onNavigat
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div className="md:hidden bg-white border-t border-[#E6DEC8] px-4 pt-3 pb-5 space-y-1">
+        <div className="lg:hidden bg-white border-t border-[#E6DEC8] px-4 pt-3 pb-5 space-y-1">
           {NAV_ITEMS.map((item) => {
             const active = currentPage === item.page;
             return (

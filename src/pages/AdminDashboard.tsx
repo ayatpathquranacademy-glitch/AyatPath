@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  BookHeart,
   BookOpen,
   CheckCircle2,
   Download,
@@ -20,6 +21,7 @@ import {
   Users,
 } from 'lucide-react';
 import { CourseEditorModal } from '../components/admin/CourseEditorModal';
+import { DuainContentPanel } from '../components/admin/DuainContentPanel';
 import { EnrollmentModal } from '../components/admin/EnrollmentModal';
 import { LearningContentPanel } from '../components/admin/LearningContentPanel';
 import { AcademyLogo } from '../components/IslamicArt';
@@ -60,7 +62,7 @@ import {
   PageRoute,
 } from '../types/academy';
 
-type AdminTab = 'overview' | 'enrollments' | 'courses' | 'learning' | 'messages' | 'settings';
+type AdminTab = 'overview' | 'enrollments' | 'courses' | 'learning' | 'duain' | 'messages' | 'settings';
 
 interface AdminDashboardProps {
   publicCourses: CourseItem[];
@@ -299,6 +301,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     { id: 'enrollments', label: 'Students & Enrollments', icon: Users, count: stats.pending },
     { id: 'courses', label: 'Courses', icon: BookOpen, count: courses.length },
     { id: 'learning', label: 'Quran Content', icon: GraduationCap },
+    { id: 'duain', label: 'Masnoon Duain', icon: BookHeart },
     { id: 'messages', label: 'Messages', icon: MessageSquare, count: stats.newMsgs },
     { id: 'settings', label: 'Contact & Settings', icon: Settings },
   ];
@@ -804,6 +807,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {/* QURAN CONTENT TAB */}
             {activeTab === 'learning' && (
               <LearningContentPanel onNotice={showNotice} onError={setLoadError} />
+            )}
+
+            {/* MASNOON DUAIN TAB */}
+            {activeTab === 'duain' && (
+              <DuainContentPanel onNotice={showNotice} onError={setLoadError} />
             )}
 
             {/* MESSAGES TAB */}

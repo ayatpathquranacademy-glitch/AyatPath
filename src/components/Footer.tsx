@@ -112,6 +112,7 @@ export const Footer: React.FC<FooterProps> = ({ settings, onNavigate }) => {
                   ['about', 'About Us'],
                   ['courses', 'Courses'],
                   ['learn', 'Quran Learning'],
+                  ['duain', 'Masnoon Duain'],
                   ['enroll', 'Student Enrollment'],
                   ['contact', 'Contact Us'],
                   ['admin', 'Admin Portal'],
